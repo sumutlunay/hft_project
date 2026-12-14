@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-14T21:14:25.130212Z",
+  "_captured_run_id": "r_4bcff4ff82a4422384447858b71f1477",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set IBES.DET_EPSUS has 10 observations and 7 variables.",
+    "NOTE: There were 10 observations read from the data set IBES.DET_EPSUS.",
+    "NOTE: The data set WORK.IBES0 has 10 observations and 8 variables.",
+    "NOTE: There were 10 observations read from the data set WORK.IBES0."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-14T21:14:24.215662Z",
+  "_captured_run_id": "r_2581dc8783fd4376b07cdbe1894b8997",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.CRSP2 has 60 observations and 4 variables.",
+    "NOTE: The data set WORK.CRSP3 has 60 observations and 13 variables.",
+    "NOTE: There were 8 observations read from the data set WORK.CRSP3."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

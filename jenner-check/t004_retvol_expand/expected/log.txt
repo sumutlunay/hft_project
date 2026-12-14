@@ -1,0 +1,52 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* Mock of crsp2 as built in Step 5 of 02_Retvol.sas (monthly stock and market returns) */
+4          data crsp2;
+5          	input permno date :date9. ret rm;
+6          	format date date9.;
+7          	datalines;
+68         run;
+NOTE: Invalid data for rm in line 67 24-30.
+RULE:     ----+----1----+----2----+----3
+67        10002 30JUN2015 0.0978 0.0030;
+permno=10002 date=30JUN2015 ret=0.0978 rm=. _ERROR_=1 _N_=60
+
+NOTE: The data set WORK.CRSP2 has 60 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+69
+70         /* Step 5. Calculate 3, 6, 9, and 12 Month compound Returns for Stock and Market */
+71         /* Calculate Total Stock Volatility Measure */
+72         proc expand data = crsp2 out=crsp3 method=none;
+73             by permno;
+74             id date;
+75             convert RET = RET_3  / transformin=(+1) transformout=(MOVPROD  3 -1 trimleft  3);
+76             convert RET = RET_6  / transformin=(+1) transformout=(MOVPROD  6 -1 trimleft  6);
+77             convert RET = RET_9  / transformin=(+1) transformout=(MOVPROD  9 -1 trimleft  9);
+78             convert RET = RET_12 / transformin=(+1) transformout=(MOVPROD 12 -1 trimleft 12);
+79             convert RM  = RM_3   / transformin=(+1) transformout=(MOVPROD  3 -1 trimleft  3);
+80             convert RM  = RM_6   / transformin=(+1) transformout=(MOVPROD  6 -1 trimleft  6);
+81             convert RM  = RM_9   / transformin=(+1) transformout=(MOVPROD  9 -1 trimleft  9);
+82             convert RM  = RM_12  / transformin=(+1) transformout=(MOVPROD 12 -1 trimleft 12);
+83             convert RET = Tot_Vol / transformout = (movstd 24 trimleft 24);
+84         quit;
+NOTE: The data set WORK.CRSP3 has 60 observations and 13 variables.
+NOTE: PROCEDURE EXPAND used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+85
+86         proc print data=crsp3(where=(date>='31MAR2015'd)); run;
+
+NOTE: There were 8 observations read from the data set WORK.CRSP3.
+      WHERE date>='31MAR2015'D;
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

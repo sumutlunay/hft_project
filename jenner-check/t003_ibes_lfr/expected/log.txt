@@ -1,0 +1,146 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* Mock of ibes.det_epsus as read by 04_Ibes.sas */
+4          libname ibes ".";
+NOTE: Libref IBES was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_4bcff4ff82a4422384447858b71f1477
+5          data ibes.det_epsus;
+6          	input ticker $ analys fpedats :date9. anndats :date9. anndats_act :date9. measure $ fpi $;
+7          	format fpedats anndats anndats_act date9.;
+8          	datalines;
+19         ;
+20         run;
+
+NOTE: The data set IBES.DET_EPSUS has 10 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+21
+22         data ibes0;
+23         set ibes.det_epsus;
+24         if year(fpedats)>1989;
+25         if measure = "EPS";
+26         if fpi = 6; /* One quarter ahead */
+27         day_interval = intck('day', anndats, anndats_act);
+28         run;
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+      26:4
+
+NOTE: There were 10 observations read from the data set IBES.DET_EPSUS.
+NOTE: The data set WORK.IBES0 has 10 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+29
+30         proc sort data=ibes0; by day_interval; run;
+NOTE: There were 10 observations read from the data set WORK.IBES0.
+NOTE: The data set WORK.IBES0 has 10 observations and 8 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+31
+32         /* Keep the first forecast for analyst-firm-fpedats triples */
+33         proc sort data=ibes0 out=triples(keep=ticker fpedats analys anndats) nodupkey;
+34         	by ticker fpedats analys;
+35         run;
+NOTE: There were 10 observations read from the data set WORK.IBES0.
+NOTE: 0 observations with duplicate key values were deleted.
+NOTE: The data set WORK.TRIPLES has 10 observations and 4 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+36
+37         /* Keep the unique firm-forecast days for lead-lag identification */
+38         proc sort data=triples out=uniques (keep=ticker anndats) nodupkey;
+39         	by ticker anndats;
+40         run;
+NOTE: There were 10 observations read from the data set WORK.TRIPLES.
+NOTE: 0 observations with duplicate key values were deleted.
+NOTE: The data set WORK.UNIQUES has 10 observations and 2 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+41
+42         /* Now, leads and lags for firm-forecast days */
+43         proc expand data=uniques out=prepost (keep=ticker anndats pre1date pre2date post1date post2date);
+44         	convert anndats = pre1date/transformout=(lag 1);
+45         	convert anndats = pre2date/transformout=(lag 2);
+46         	convert anndats = post1date/transformout=(lead 1);
+47         	convert anndats = post2date/transformout=(lead 2);
+48         	by ticker;
+49         run;
+NOTE: The data set WORK.PREPOST has 10 observations and 6 variables.
+NOTE: PROCEDURE EXPAND used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+50
+51         /*Back to main data*/
+52         proc sql;
+53         	create table ibes1
+54         	as select a.*, b.pre1date, b.pre2date, b.post1date, b.post2date
+55         	from ibes0 as a
+56         	left join prepost as b
+57         	on a.ticker = b.ticker
+58         	and a.anndats = b.anndats;
+NOTE: Table WORK.IBES1 created, with 10 rows and 12 columns.
+59         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+60
+61         data ibes1;
+62         	set ibes1;
+63         	lfr_fcst = (intck('day', pre1date, anndats) + intck('day', pre2date, anndats))/(intck('day', anndats, post1date)+intck('day', anndats, post2date));
+64         	lfr_fcst_num = intck('day', pre1date, anndats) + intck('day', pre2date, anndats);
+65         	lfr_fcst_den = intck('day', anndats, post1date)+intck('day', anndats, post2date);
+66         run;
+NOTE: Missing values were generated as a result of performing an operation on missing values.
+      Each place is given by: (Number of times) at (Line):(Column).
+      2 at 63:46   4 at 63:80   2 at 63:114   2 at 64:49   2 at 65:49
+
+NOTE: There were 10 observations read from the data set WORK.IBES1.
+NOTE: The data set WORK.IBES1 has 10 observations and 15 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+67
+68         proc sql;
+69         	create table groups
+70         	as select analys, ticker, fpedats, sum(lfr_fcst_num) as lfr_num, sum(lfr_fcst_den) as lfr_den, count(analys) as times
+71         	from ibes1
+72         	group by analys, ticker, fpedats
+73         ;
+NOTE: Table WORK.GROUPS created, with 10 rows and 6 columns.
+74         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+75
+76         proc print data=groups; run;
+
+NOTE: There were 10 observations read from the data set WORK.GROUPS.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

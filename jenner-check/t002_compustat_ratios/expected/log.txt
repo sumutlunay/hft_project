@@ -1,0 +1,104 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* Mock of the extract that 01_Compustat.sas reads from compd.funda */
+4          data base0;
+5          	input gvkey $ fyear datadate :date9. datafmt $ indfmt $ at ceq csho prcc_f dltt dlc lt ib sale;
+6          	format datadate date9.;
+7          	datalines;
+15         ;
+16         run;
+
+NOTE: The data set WORK.BASE0 has 7 observations and 14 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+17
+18         data base1;
+19         	set base0;
+20         	if datafmt = "STD";/*Non restated data*/
+21         	if indfmt = "INDL"; /*Industrial format*/
+22
+23         	/*Standard Variables*/
+24         /*Size*/
+25         	size = log(csho*prcc_f);
+26         	logat = log(at);
+27
+28         /*Leverage*/
+29         	lev1 = (DLTT/AT);
+30         	lev2 = (DLTT+DLC)/(prcc_f*csho);
+31         	da = LT/AT;
+32
+33         /*ROA & ROE*/
+34         	roa = ib/at;
+35         	roe = ib/ceq;
+36
+37         /*Market to Book*/
+38         	mtb = ((at - ceq) + (prcc_f*csho))/at;
+39
+40         run;
+
+NOTE: There were 7 observations read from the data set WORK.BASE0.
+NOTE: The data set WORK.BASE1 has 5 observations and 22 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+41
+42         /*Sales Growth*/
+43         	/*Create Lag Sales*/
+44         data lags;
+45         	set base1 (rename=(
+46         				sale = lagsale
+47         				));
+48         	lagyear=fyear+1;
+49         	keep gvkey lagyear lagsale;
+50         run;
+
+NOTE: There were 5 observations read from the data set WORK.BASE1.
+NOTE: The data set WORK.LAGS has 5 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+51
+52         proc sql;
+53         	create table base2
+54         	as select *
+55         	from base1 as a, lags as b
+56         	where a.gvkey=b.gvkey
+57         	and a.fyear = b.lagyear;
+WARNING: Variable gvkey already exists on file WORK.BASE2.
+NOTE: Table WORK.BASE2 created, with 3 rows and 24 columns.
+58         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+59
+60         data base2;
+61         	set base2;
+62         	salgrowth = (lagsale-sale)/lagsale;
+63         run;
+
+NOTE: There were 3 observations read from the data set WORK.BASE2.
+NOTE: The data set WORK.BASE2 has 3 observations and 25 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+64
+65         proc print data=base2; var gvkey fyear size logat lev1 lev2 da roa roe mtb salgrowth; run;
+
+NOTE: There were 3 observations read from the data set WORK.BASE2.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

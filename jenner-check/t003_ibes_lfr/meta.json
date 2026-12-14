@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_ibes_lfr",
+  "source_file": "04_Ibes.sas",
+  "source_blob_sha": "a924636a889e287b845370c33085d1ef69ef37a3",
+  "source_commit": "1cfc1e83627b42167b6d599f091c8351251f4c73",
+  "notes": "IBES lead-lag identification (nodupkey sorts, PROC EXPAND lag/lead, SQL join, lfr numerators) from 04_Ibes.sas, run unchanged on a 10-row mock of ibes.det_epsus."
+}

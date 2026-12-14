@@ -1,0 +1,7 @@
+{
+  "bundle": "t004_retvol_expand",
+  "source_file": "02_Retvol.sas",
+  "source_blob_sha": "0be72938f3d925bcf51c7e02b0e60ff0e35e166c",
+  "source_commit": "1cfc1e83627b42167b6d599f091c8351251f4c73",
+  "notes": "Trailing compound returns and 24-month volatility via PROC EXPAND from 02_Retvol.sas Step 5, run unchanged on 60 mock monthly rows."
+}

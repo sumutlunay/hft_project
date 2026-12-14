@@ -1,0 +1,22 @@
+{
+  "_captured_at": "2026-12-14T21:14:26.023340Z",
+  "_captured_run_id": "r_9a9c6e25e4684040a39454d5a8fc542f",
+  "status": "ok",
+  "exit_code": 1,
+  "log_contains": [
+    "NOTE: The data set WORK.BASE0 has 7 observations and 14 variables.",
+    "NOTE: There were 7 observations read from the data set WORK.BASE0.",
+    "NOTE: The data set WORK.BASE1 has 5 observations and 22 variables.",
+    "NOTE: There were 5 observations read from the data set WORK.BASE1."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": [
+      "Variable gvkey already exists on file WORK.BASE2."
+    ]
+  }
+}

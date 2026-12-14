@@ -1,0 +1,18 @@
+                                                   The Jenner System               21:14 Monday, December 14, 2026     1
+
+                                                                    lfr_                              lead_
+            Obs    ticker      fpedats      anndats    anntims    analyst    analysts    leadstat    analyst
+
+              1     AAA      31DEC2015    06JAN2016     31000       1.4          7           1          1
+              2     AAA      31DEC2015    05JAN2016     30000       0.8          7           2          0
+              3     AAA      31DEC2015    07JAN2016     32000       0.3          7           3          0
+              4     BBB      31DEC2015    10JAN2016     30000       2.1         12           1          1
+              5     BBB      31DEC2015    13JAN2016     33000       1.7         12           2          1
+              6     BBB      31DEC2015    12JAN2016     32000       1.2         12           3          0
+              7     BBB      31DEC2015    11JAN2016     31000       0.9         12           4          0
+              8     CCC      31DEC2015    16JAN2016     31000       0.6          3           1          .
+              9     CCC      31DEC2015    15JAN2016     30000       0.5          3           2          .
+             10     DDD      31DEC2015    20JAN2016     30000       1.1         41           1          1
+             11     DDD      31DEC2015    22JAN2016     32000       0.7         41           2          1
+             12     DDD      31DEC2015    21JAN2016     31000       0.2         41           3          1
+

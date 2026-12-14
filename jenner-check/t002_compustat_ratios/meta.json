@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_compustat_ratios",
+  "source_file": "01_Compustat.sas",
+  "source_blob_sha": "090dbfc7370c40de8c5e663b03cc766d7987110a",
+  "source_commit": "1cfc1e83627b42167b6d599f091c8351251f4c73",
+  "notes": "Compustat ratios, lagged sales and sales growth from 01_Compustat.sas, run unchanged on a 7-row mock of compd.funda; the SIC/FFI48 step is not included."
+}

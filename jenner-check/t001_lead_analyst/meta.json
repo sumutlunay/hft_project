@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_lead_analyst",
+  "source_file": "00_Merge.sas",
+  "source_blob_sha": "f3a07ea9b77116d4db4a719f70cadc9df4955f56",
+  "source_commit": "1cfc1e83627b42167b6d599f091c8351251f4c73",
+  "notes": "Lead-analyst dummy (sort + leadstat counter + analyst-count ladder) from 00_Merge.sas, run unchanged on a 12-row mock of hft_predata3."
+}
